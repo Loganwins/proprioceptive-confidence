@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pytest-llm-confidence"
+version = "0.1.0"
+description = "pytest plugin that fails a test when a language model wasn't sure of its answer. Reads token probabilities: no judge model, no extra API cost, deterministic."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pytest>=7", "proprioceptive-confidence>=0.1.0"]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Proprioceptive AI", email = "logan@proprioceptiveai.com" }]
+keywords = ["pytest", "llm", "testing", "evals", "confidence", "logprobs", "hallucination", "ollama", "ci"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: Pytest",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://proprioceptiveai.com/products.html"
+Repository = "https://github.com/Loganwins/proprioceptive-confidence"
+Issues = "https://github.com/Loganwins/proprioceptive-confidence/issues"
+"Proprioceptive Lens" = "https://pypi.org/project/proprioceptive-lens/"
+
+[project.entry-points.pytest11]
+llm_confidence = "pytest_llm_confidence.plugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
