@@ -7,7 +7,7 @@ name = "proprioceptive-confidence"
 version = "0.1.0"
 description = "See how sure a language model was about every word: confidence reports from token probabilities for Ollama, OpenAI-compatible servers, LangChain and LiteLLM."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 license = "MIT"
 license-files = ["LICENSE"]
