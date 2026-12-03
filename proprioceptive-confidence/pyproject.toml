@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proprioceptive-confidence"
+version = "0.1.0"
+description = "See how sure a language model was about every word: confidence reports from token probabilities for Ollama, OpenAI-compatible servers, LangChain and LiteLLM."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Proprioceptive AI", email = "logan@proprioceptiveai.com" }]
+keywords = ["llm", "confidence", "logprobs", "token-probabilities", "hallucination", "ollama", "langchain", "litellm", "uncertainty"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.3"]
+litellm = ["litellm>=1.40"]
+
+[project.urls]
+Homepage = "https://proprioceptiveai.com/products.html"
+Repository = "https://github.com/Loganwins/proprioceptive-confidence"
+Issues = "https://github.com/Loganwins/proprioceptive-confidence/issues"
+"Proprioceptive Lens" = "https://pypi.org/project/proprioceptive-lens/"
+
+[project.scripts]
+proprioconf = "proprioceptive_confidence.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
