@@ -7,7 +7,7 @@ name = "pytest-llm-confidence"
 version = "0.1.0"
 description = "pytest plugin that fails a test when a language model wasn't sure of its answer. Reads token probabilities: no judge model, no extra API cost, deterministic."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["pytest>=7", "proprioceptive-confidence>=0.1.0"]
 license = "MIT"
 license-files = ["LICENSE"]
