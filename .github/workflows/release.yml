@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -31,12 +31,10 @@ jobs:
       - name: Test pytest plugin
         run: cd pytest-llm-confidence && python -m pytest -q -p no:cacheprovider tests
       - name: Test LangChain adapter
-        if: matrix.python != '3.9'
         run: |
           pip install langchain-core
           cd proprioceptive-confidence && python -m pytest -q -p no:cacheprovider tests/test_integrations.py
       - name: Test MCP server
-        if: matrix.python != '3.9'
         run: |
           pip install ./proprioceptive-mcp
           cd proprioceptive-mcp && python -m pytest -q -p no:cacheprovider tests
