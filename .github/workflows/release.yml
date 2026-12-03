@@ -1,0 +1,103 @@
+name: Test and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install core and pytest plugin
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest ./proprioceptive-confidence ./pytest-llm-confidence
+      - name: Test core
+        run: cd proprioceptive-confidence && python -m pytest -q -p no:cacheprovider tests
+      - name: Test pytest plugin
+        run: cd pytest-llm-confidence && python -m pytest -q -p no:cacheprovider tests
+      - name: Test LangChain adapter
+        if: matrix.python != '3.9'
+        run: |
+          pip install langchain-core
+          cd proprioceptive-confidence && python -m pytest -q -p no:cacheprovider tests/test_integrations.py
+      - name: Test MCP server
+        if: matrix.python != '3.9'
+        run: |
+          pip install ./proprioceptive-mcp
+          cd proprioceptive-mcp && python -m pytest -q -p no:cacheprovider tests
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build all three packages
+        run: |
+          pip install build twine
+          mkdir dist
+          for p in proprioceptive-confidence pytest-llm-confidence proprioceptive-mcp; do
+            python -m build --outdir dist "$p"
+          done
+          twine check dist/*
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dist
+          path: dist/
+
+  publish-pypi:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: dist
+          path: dist/
+      - name: Publish to PyPI (trusted publishing, no tokens)
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-mcp-registry:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Wait for PyPI to serve proprioceptive-mcp
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('proprioceptive-mcp/server.json'))['version'])")
+          for i in $(seq 1 30); do
+            if curl -sf "https://pypi.org/pypi/proprioceptive-mcp/$VERSION/json" >/dev/null; then echo "on PyPI"; exit 0; fi
+            sleep 20
+          done
+          echo "proprioceptive-mcp $VERSION not visible on PyPI yet"; exit 1
+      - name: Install mcp-publisher
+        run: |
+          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+      - name: Authenticate to MCP Registry
+        run: ./mcp-publisher login github-oidc
+      - name: Publish server to MCP Registry
+        run: cd proprioceptive-mcp && ../mcp-publisher publish
