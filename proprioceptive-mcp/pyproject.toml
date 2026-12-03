@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proprioceptive-mcp"
+version = "0.1.0"
+description = "MCP server for Claude Code, Cursor and other agents: ask your local model (Ollama) and see how sure it was about every word."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["mcp>=2.3,<3", "proprioceptive-confidence>=0.1.0", "typing-extensions>=4.7"]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Proprioceptive AI", email = "logan@proprioceptiveai.com" }]
+keywords = ["mcp", "model-context-protocol", "mcp-server", "ollama", "local-llm", "claude-code", "cursor", "confidence", "logprobs"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://proprioceptiveai.com/products.html"
+Repository = "https://github.com/Loganwins/proprioceptive-confidence"
+Issues = "https://github.com/Loganwins/proprioceptive-confidence/issues"
+"Proprioceptive Lens" = "https://pypi.org/project/proprioceptive-lens/"
+
+[project.scripts]
+proprioceptive-mcp = "proprioceptive_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

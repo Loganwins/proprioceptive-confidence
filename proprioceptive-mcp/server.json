@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Loganwins/proprioceptive-mcp",
+  "title": "Proprioceptive: local model confidence",
+  "description": "Ask your local model (Ollama) and see how sure it was about every word.",
+  "version": "0.1.0",
+  "websiteUrl": "https://proprioceptiveai.com/products.html",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "proprioceptive-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PCONF_MODEL",
+          "description": "Default local model, e.g. llama3.2",
+          "isRequired": false
+        },
+        {
+          "name": "PCONF_BASE_URL",
+          "description": "Model server address (default http://127.0.0.1:11434)",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
