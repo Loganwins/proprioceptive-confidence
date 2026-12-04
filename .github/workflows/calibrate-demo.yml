@@ -1,0 +1,36 @@
+name: Calibration demo
+# Runs `proprioconf calibrate --sample` against real local models and shows the result in the job summary.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/calibrate-demo.yml", "proprioceptive-confidence/src/proprioceptive_confidence/calibration.py"]
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["llama3.2:1b", "qwen2.5:0.5b"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install and start Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          curl -sf http://127.0.0.1:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/version >/dev/null && break; sleep 1; done
+          ollama pull "${{ matrix.model }}"
+      - run: pip install ./proprioceptive-confidence
+      - name: Calibrate
+        run: |
+          proprioconf calibrate --sample --model "${{ matrix.model }}" --json calibration.json | tee calibration.txt
+          { echo "## proprioconf calibrate --sample --model ${{ matrix.model }}"; echo '```'; cat calibration.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: calibration-${{ strategy.job-index }}
+          path: calibration.json
