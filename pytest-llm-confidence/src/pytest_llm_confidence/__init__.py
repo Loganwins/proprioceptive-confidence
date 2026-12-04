@@ -7,7 +7,7 @@
 From Proprioceptive AI (https://proprioceptiveai.com).
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .plugin import LLMConfidence, ShakyAnswerError, assert_confident  # noqa: E402
 
