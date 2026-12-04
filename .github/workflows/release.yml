@@ -39,6 +39,8 @@ jobs:
           pip install ./proprioceptive-mcp
           cd proprioceptive-mcp && python -m pytest -q -p no:cacheprovider tests
       - name: Test Inspect scorer
+        # Inspect's own eval runner currently fails to import on Python 3.10 (missing acp.helpers upstream).
+        if: matrix.python != '3.10'
         run: |
           pip install inspect-ai
           cd proprioceptive-confidence && python -m pytest -q -p no:cacheprovider tests/test_inspect.py
