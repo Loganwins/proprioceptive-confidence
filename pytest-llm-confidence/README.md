@@ -60,6 +60,9 @@ def test_my_pipeline():
 | `--llm-confidence-double-check` | `llm_confidence_double_check` | off |
 | `--llm-confidence-strict` | `llm_confidence_strict` | off (skip when the server is down) |
 | `--llm-confidence-report PATH` | `llm_confidence_report` | none (writes JSON for CI artifacts) |
+| `--llm-confidence-baseline PATH` | `llm_confidence_baseline` | none (see below) |
+| `--llm-confidence-update-baseline` | `llm_confidence_update_baseline` | off |
+| `--llm-confidence-baseline-tolerance` | `llm_confidence_baseline_tolerance` | `0.10` |
 
 Per test: `@pytest.mark.llm_confidence(threshold=0.95, double_check=True)`.
 
@@ -68,6 +71,29 @@ it. Pass `--llm-confidence-strict` to make that a failure.
 
 **Double-check:** with `double_check=True`, a shaky short answer is re-asked in full and `ans.double_check.agrees`
 tells you whether the answer held up.
+
+## Catch confidence drops with a baseline
+
+A model upgrade, a different quantization or a prompt change can leave answers right but much less sure, and a
+plain correctness test won't notice. Save a baseline once, commit it, and compare every run against it:
+
+```
+$ pytest --llm-confidence-baseline llm-baseline.json --llm-confidence-update-baseline   # save
+$ pytest --llm-confidence-baseline llm-baseline.json                                     # compare
+...
+FAILED test_answers.py::test_capital - llm-confidence: confidence dropped vs the baseline (check 1):
+  lowest word 98% -> 61% (37 points, tolerance 10), now "Paris"
+  baseline answer: 'Paris' from llama3.2
+  answer now:      'Paris' from llama3.2:1b
+
+============================ LLM confidence ============================
+DROP  test_answers.py::test_capital  lowest "Paris" at 61%  (baseline 98%, -37 points)
+baseline: 3 compared, 1 dropped more than 10 points, 0 new
+```
+
+*(Illustrative output.)* A test fails when one of its checks falls more than 10 points below its baseline; set
+`--llm-confidence-baseline-tolerance 0.2` for 20. New checks are listed, not failed. When you accept the new levels,
+run once more with `--llm-confidence-update-baseline`; checks from tests that didn't run stay in the file.
 
 ## Testing without a model
 
@@ -81,7 +107,10 @@ correctness assertions too.
 
 ## Related
 
-- **proprioceptive-confidence**: the library this plugin uses, with LangChain and LiteLLM adapters.
+- **proprioceptive-confidence**: the library this plugin uses, with LangChain, LiteLLM and Inspect adapters and
+  `proprioconf calibrate`, which tells you which threshold to use for your model.
+- **[LLM Confidence Check](https://github.com/Loganwins/llm-confidence-action)**: a GitHub Action that runs this
+  plugin in CI against a local Ollama model.
 - **proprioceptive-mcp**: let Claude Code, Cursor and other agents ask your local model and see how sure it was.
 - **Proprioceptive Lens**: see every word's confidence live in a local app: `pip install proprioceptive-lens`.
 
