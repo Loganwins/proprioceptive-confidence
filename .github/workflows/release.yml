@@ -61,10 +61,19 @@ jobs:
           path: dist/
 
   publish-pypi:
+    # One job per package: PyPI needs a distinct trusted-publisher setup (here, the
+    # environment name) for each new project.
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
-    environment: pypi
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {dist: proprioceptive_confidence, environment: pypi}
+          - {dist: pytest_llm_confidence, environment: pypi-pytest-llm-confidence}
+          - {dist: proprioceptive_mcp, environment: pypi-proprioceptive-mcp}
+    environment: ${{ matrix.environment }}
     permissions:
       id-token: write
     steps:
@@ -72,8 +81,12 @@ jobs:
         with:
           name: dist
           path: dist/
+      - name: Pick this package's files
+        run: mkdir upload && mv dist/${{ matrix.dist }}-* upload/ && ls upload
       - name: Publish to PyPI (trusted publishing, no tokens)
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: upload/
 
   publish-mcp-registry:
     if: startsWith(github.ref, 'refs/tags/v')
