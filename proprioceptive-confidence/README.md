@@ -53,6 +53,43 @@ OpenAI-compatible servers:
 client = ConfidenceClient(api="openai", base_url="http://127.0.0.1:8000/v1", model="my-model")
 ```
 
+## Which threshold should I use? `proprioconf calibrate`
+
+Every model is sure in its own way, so 80% is only a starting point. `calibrate` asks your model a set of questions
+with known answers and shows how well its confidence separates right answers from wrong ones, then recommends a
+threshold:
+
+```
+$ proprioconf calibrate --sample --model llama3.2:1b      # 60 built-in general-knowledge questions
+$ proprioconf calibrate my_questions.jsonl --json result.json
+```
+
+Questions file: one JSON object per line, `{"question": "...", "answer": "..."}` (several acceptable answers:
+`"answers": [...]`), or a CSV with `question,answer` columns. An answer counts as right when it contains an acceptable
+answer as whole words, ignoring case, accents and punctuation.
+
+A real run on GitHub's CPU runners ([see it](https://github.com/Loganwins/proprioceptive-confidence/actions/runs/47259536552)):
+
+```
+Model llama3.2:1b: 47 of 60 right (78%).
+Confidence separates right from wrong answers with AUROC 0.89 (1.00 = perfectly, 0.50 = no better than chance).
+Median lowest-word probability: right answers 92%, wrong answers 35%.
+
+Threshold   flags   wrong caught   right flagged   accuracy of the rest
+      50%     18%     7 of 13          4 of 47          88%
+      70%     35%    10 of 13         11 of 47          92%
+      80%     47%    13 of 13         15 of 47         100%  <- recommended
+      90%     55%    13 of 13         20 of 47         100%
+```
+
+The same 60 questions on `qwen2.5:0.5b`: 34 right, AUROC 0.87, and the recommended threshold is 70% (it catches 25
+of 26 wrong answers). Different models, different thresholds: that's why it's worth measuring yours.
+
+You get the accuracy, the AUROC (how well confidence separates right from wrong answers: 1.00 perfectly, 0.50 not at
+all), accuracy per confidence band, and for each threshold how many wrong answers it catches and how many right ones
+it flags. `--target-accuracy 0.95` picks the lowest threshold that keeps the unflagged answers 95% accurate. From
+Python: `proprioceptive_confidence.calibration.calibrate(items, client)`.
+
 ## LangChain
 
 ```python
@@ -118,7 +155,8 @@ A model can be wrong and certain. Token probabilities catch *shaky* answers, not
 
 ## Related
 
-- **pytest-llm-confidence**: fail a test when the model wasn't sure of its answer.
+- **pytest-llm-confidence**: fail a test when the model wasn't sure of its answer, or got less sure than its saved
+  baseline.
 - **proprioceptive-mcp**: let Claude Code, Cursor and other agents ask your local model and see how sure it was.
 - **Proprioceptive Lens**: the full local app, with live confidence colouring, double-check, private memory and
   internal-state behaviour readings: `pip install proprioceptive-lens`.
