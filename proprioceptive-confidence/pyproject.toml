@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "proprioceptive-confidence"
-version = "0.1.0"
-description = "See how sure a language model was about every word: confidence reports from token probabilities for Ollama, OpenAI-compatible servers, LangChain and LiteLLM."
+version = "0.2.0"
+description = "See how sure a language model was about every word: confidence reports from token probabilities for Ollama, OpenAI-compatible servers, LangChain, LiteLLM and Inspect."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Proprioceptive AI", email = "logan@proprioceptiveai.com" }]
-keywords = ["llm", "confidence", "logprobs", "token-probabilities", "hallucination", "ollama", "langchain", "litellm", "uncertainty"]
+keywords = ["llm", "confidence", "logprobs", "token-probabilities", "hallucination", "ollama", "langchain", "litellm", "inspect-ai", "llm-evaluation", "uncertainty"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -26,6 +26,7 @@ classifiers = [
 [project.optional-dependencies]
 langchain = ["langchain-core>=0.3"]
 litellm = ["litellm>=1.40"]
+inspect = ["inspect-ai>=0.3.200"]
 
 [project.urls]
 Homepage = "https://proprioceptiveai.com/products.html"

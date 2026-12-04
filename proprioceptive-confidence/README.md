@@ -21,7 +21,7 @@ double-check: 'Albert Einstein was born in 1879.' (answers disagree)
 - **No dependencies.** Standard library only.
 - **Works with what you already run:** Ollama 0.12+ (native API), and any OpenAI-compatible server that returns
   `logprobs` (OpenAI, vLLM, llama.cpp, LM Studio, Ollama's `/v1`).
-- **Plugs into frameworks:** a LangChain callback and a LiteLLM logger.
+- **Plugs into frameworks:** a LangChain callback, a LiteLLM logger and an Inspect scorer.
 - **Nothing leaves your machine** when you point it at a local model.
 
 ## Python
@@ -80,6 +80,32 @@ litellm.completion(model="ollama_chat/llama3.2", messages=[{"role": "user", "con
 
 `pip install "proprioceptive-confidence[litellm]"`. LiteLLM runs loggers after the call returns, so use
 `on_report` (or read `conf.reports`) rather than relying on an exception.
+
+## Inspect
+
+Score every sample of an [Inspect](https://inspect.aisi.org.uk/) eval by whether the model was sure of its answer:
+
+```python
+from inspect_ai import Task, task
+from inspect_ai.dataset import Sample
+from inspect_ai.model import GenerateConfig
+from inspect_ai.scorer import match
+from inspect_ai.solver import generate
+from proprioceptive_confidence.integrations.inspect import confidence
+
+@task
+def capitals():
+    return Task(
+        dataset=[Sample(input="Capital of France? One word.", target="Paris")],
+        solver=generate(),
+        scorer=[match(), confidence(threshold=0.8)],
+        config=GenerateConfig(logprobs=True, top_logprobs=3),
+    )
+```
+
+`pip install "proprioceptive-confidence[inspect]"`. Each sample scores C (every word at or above the threshold),
+I (a shaky word) or N (no logprobs returned); metadata has `min_prob`, `mean_prob` and the shaky words with their
+alternatives. Pairing it with `match()` shows which wrong answers the model was unsure of.
 
 ## Testing without a model
 
