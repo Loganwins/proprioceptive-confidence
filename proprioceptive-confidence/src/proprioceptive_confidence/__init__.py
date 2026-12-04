@@ -8,7 +8,7 @@ From Proprioceptive AI (https://proprioceptiveai.com). For a full local app with
 confidence colouring, memory and internal-state readings: pip install proprioceptive-lens
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .core import (  # noqa: E402
     DEFAULT_THRESHOLD,
