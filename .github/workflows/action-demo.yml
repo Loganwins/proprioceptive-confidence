@@ -1,0 +1,20 @@
+name: Action demo
+# Runs Loganwins/llm-confidence-action against a real local model.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["examples/action-demo/**", ".github/workflows/action-demo.yml"]
+permissions:
+  contents: read
+jobs:
+  confidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: llm
+        uses: Loganwins/llm-confidence-action@main
+        with:
+          tests: examples/action-demo
+          model: llama3.2:1b
+      - run: echo "checks=${{ steps.llm.outputs.checks }} shaky=${{ steps.llm.outputs.shaky }}"
